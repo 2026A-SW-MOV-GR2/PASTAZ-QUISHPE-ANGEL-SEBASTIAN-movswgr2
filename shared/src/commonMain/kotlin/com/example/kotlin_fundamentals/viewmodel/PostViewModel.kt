@@ -10,6 +10,7 @@ sealed interface PostUiState {
     object Idle : PostUiState
     object Loading : PostUiState
     data class Success(val post: Post) : PostUiState
+    data class UpdateSuccess(val post: Post) : PostUiState
     data class Error(val message: String) : PostUiState
 }
 
@@ -31,7 +32,7 @@ class PostViewModel(private val apiClient: PostApiClient) {
         _uiState.value = PostUiState.Loading
         try {
             val updatedPost = apiClient.updatePost(id, post)
-            _uiState.value = PostUiState.Success(updatedPost)
+            _uiState.value = PostUiState.UpdateSuccess(updatedPost)
         } catch (e: Exception) {
             _uiState.value = PostUiState.Error(e.message ?: "Unknown error")
         }

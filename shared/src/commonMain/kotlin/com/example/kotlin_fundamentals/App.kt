@@ -19,6 +19,7 @@ import com.example.kotlin_fundamentals.repository.DatabaseType
 import com.example.kotlin_fundamentals.security.SecurityStorage
 import com.example.kotlin_fundamentals.ui.RestScreen
 import com.example.kotlin_fundamentals.ui.SecretsScreen
+import com.example.kotlin_fundamentals.ui.IntentsScreen
 import com.example.kotlin_fundamentals.viewmodel.PostViewModel
 import kotlinx.coroutines.launch
 
@@ -31,14 +32,20 @@ data class Task(
 )
 
 @Composable
-fun App(securityStorage: SecurityStorage, internalPath: String? = null) { // <-- Agregamos el parámetro
+fun App(
+    securityStorage: SecurityStorage, 
+    internalPath: String? = null,
+    nativeIntents: NativePlatformIntents,
+    incomingText: String? = null,
+    incomingImage: ByteArray? = null
+) {
     MaterialTheme {
         val appDatabase = createAppDatabase()
         val repository = remember { DualTaskRepository(appDatabase, internalPath) }
         val apiClient = remember { PostApiClient() }
         val postViewModel = remember { PostViewModel(apiClient) }
         
-        var currentScreen by remember { mutableStateOf("CRUD") }
+        var currentScreen by remember { mutableStateOf("INTENTS") }
         
         Column(modifier = Modifier.fillMaxSize()) {
             Row(
@@ -48,9 +55,10 @@ fun App(securityStorage: SecurityStorage, internalPath: String? = null) { // <--
                     .padding(8.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                Button(onClick = { currentScreen = "CRUD" }, modifier = Modifier.weight(1f).padding(end = 4.dp)) { Text("Módulo CRUD") }
-                Button(onClick = { currentScreen = "REST" }, modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) { Text("Módulo REST") }
-                Button(onClick = { currentScreen = "SEGURIDAD" }, modifier = Modifier.weight(1f).padding(start = 4.dp)) { Text("Módulo Seguridad") }
+                Button(onClick = { currentScreen = "CRUD" }, enabled = false, modifier = Modifier.weight(1f).padding(end = 4.dp)) { Text("Módulo CRUD") }
+                Button(onClick = { currentScreen = "REST" }, enabled = false, modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) { Text("Módulo REST") }
+                Button(onClick = { currentScreen = "SEGURIDAD" }, enabled = false, modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) { Text("Módulo Seguridad") }
+                Button(onClick = { currentScreen = "INTENTS" }, modifier = Modifier.weight(1f).padding(start = 4.dp)) { Text("Módulo Intents") }
             }
             
             Box(modifier = Modifier.fillMaxSize()) {
@@ -111,6 +119,11 @@ fun App(securityStorage: SecurityStorage, internalPath: String? = null) { // <--
                     }
                     "REST" -> RestScreen(viewModel = postViewModel)
                     "SEGURIDAD" -> SecretsScreen(securityStorage = securityStorage)
+                    "INTENTS" -> IntentsScreen(
+                        nativeIntents = nativeIntents,
+                        incomingText = incomingText,
+                        incomingImage = incomingImage
+                    )
                 }
             }
         }

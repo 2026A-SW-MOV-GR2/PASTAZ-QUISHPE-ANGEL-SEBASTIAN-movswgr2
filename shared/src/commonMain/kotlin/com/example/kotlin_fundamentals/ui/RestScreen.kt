@@ -101,6 +101,12 @@ fun RestScreen(viewModel: PostViewModel) {
                 color = Color.Red
             )
         }
+        if (state is PostUiState.UpdateSuccess) {
+            Text(
+                text = "Post actualizado con éxito",
+                color = Color(0xFF4CAF50) // Green
+            )
+        }
     }
 }
 
